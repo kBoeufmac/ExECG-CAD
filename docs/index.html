@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>AIS-Fusion · Exercise ECG explorer</title>
+<style>*{box-sizing:border-box}
+:root{--blue:#1e53cd;--teal:#007f78;--ink:#132645;--muted:#55667e;--line:#dce4ee;--tint:#edf3ff;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f4f7fb}
+body,h1,h2,h3,p{margin:0}
+.wrap{max-width:1330px;margin:auto;padding:0 4%}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.brand,nav,button,.row,.heading,.selectrow,#choices,.switch,.controls,.legend,.condition,footer,#tabs,.legend span{display:flex;align-items:center}
+.bar{height:74px;gap:20px}
+.brand{font-size:1.35rem;font-weight:740;letter-spacing:-.7px;gap:10px}
+.brand svg{width:37px}
+.tagline{border-left:1px solid var(--line);padding-left:20px;color:var(--muted);font-size:.95rem}
+nav{margin-left:auto;gap:8px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--blue)}
+button{cursor:pointer;border:0;background:none;gap:7px;border-radius:8px;padding:9px 13px;font-size:.91rem;font-weight:550;justify-content:center;white-space:nowrap}
+button svg{width:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button:hover{background:var(--tint);color:var(--blue)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #4c94ff;outline-offset:2px}
+#print,.controls button{border:1px solid var(--line)}
+.heading,.row,footer,.condition{justify-content:space-between;gap:12px}
+.heading{margin:30px 0 22px}
+h1{font-size:clamp(1.8rem,3vw,2.24rem);line-height:1.18;letter-spacing:-.04em}
+h2{font-size:1.18rem;letter-spacing:-.025em}
+h3{font-size:1rem;letter-spacing:-.015em}
+p{color:var(--muted);margin-top:5px}
+.pill{white-space:nowrap;color:#13695e;background:#e2f4ee;border:1px solid #c5e7dc;border-radius:20px;padding:6px 13px;font-size:.88rem;font-weight:600}
+.selectrow{gap:15px;margin-bottom:18px;font-weight:600;font-size:.94rem}
+#choices,.switch,#tabs{background:#e6ecf5;border-radius:10px;padding:4px;gap:2px}
+#choices button,.switch button,#tabs button{color:#475973;padding:7px 15px}
+#choices button[aria-pressed=true],.switch button[aria-pressed=true],#tabs button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #16335221}
+#download,#reset{color:var(--blue);margin-left:auto}
+#reset{padding:3px 6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(345px,1fr);grid-template-areas:'ecg clinical' 'ais models';gap:18px}
+.ecg{grid-area:ecg}.clinical{grid-area:clinical}.ais{grid-area:ais}.models{grid-area:models}
+.panel,dialog{background:white;border-radius:18px;box-shadow:0 3px 10px #20335e05;border:1px solid var(--line);padding:22px 24px;min-width:0}
+.panel p,.legend,.note,.condition,.mean{font-size:.9rem}
+.ecg,.ais,.models,.clinical{display:flex;flex-direction:column}
+.ecg .row p,.ais .row p{margin-top:3px}
+.switch,#tabs{background:#f0f3f8}
+.switch button{font-size:.88rem;padding:6px 11px}
+.chart{margin:14px 0 9px;flex:1;display:flex;align-items:center;min-width:0}
+.chart svg{display:block;width:100%;overflow:visible}
+#curve svg{cursor:crosshair;touch-action:pan-y}
+.controls{gap:6px;font-variant-numeric:tabular-nums}
+.controls button{font:1.45rem/1 Arial;padding:0 0 3px;width:33px;height:33px}
+#window{flex:1;min-width:55px;margin:0 10px;height:6px;cursor:pointer}
+output{font:600 .89rem/1.4 ui-monospace,monospace;white-space:nowrap}
+.mean{white-space:nowrap;color:var(--teal);background:#e5f6f2;border-radius:8px;padding:7px 11px}
+.mean b{margin-left:4px}
+.legend{gap:17px;color:var(--muted);flex-wrap:wrap}
+.legend strong{margin-left:auto;color:var(--teal)}
+.legend i{width:18px;display:inline-block;border-top:3px solid var(--teal);margin-right:6px}
+.legend .dash{border-top:2px dashed #75879d}
+.fields{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;margin:20px 0 14px}
+.fields label{min-width:0;font-size:.875rem;color:var(--muted);font-weight:500}
+.fields input,select{width:100%;padding:9px 8px;border-radius:8px;background:#fbfcff;border:1px solid #cfd9e8;margin-top:5px;font-weight:550;font-size:1rem;color:var(--ink)}
+input:invalid{border-color:#bf5442}
+.condition{border-top:1px solid #edf1f6;padding:10px 0;cursor:pointer;font-weight:500}
+.condition input{appearance:none;width:36px;height:21px;border-radius:16px;background:#c6d0de;margin:0;cursor:pointer;padding:3px}
+.condition input:checked{background:var(--blue)}
+.condition input:before{content:"";display:block;height:15px;width:15px;border-radius:50%;background:white;box-shadow:0 1px 3px #102a4733}
+.condition input:checked:before{transform:translateX(15px)}
+#tabs{margin:14px 0}
+#tabs button{flex:1;padding:5px 0}
+#terms{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+#terms span{font-size:.875rem;border-radius:5px;background:var(--tint);color:#254788;padding:3px 7px}
+.note{line-height:1.4;border-top:1px solid var(--line);margin-top:auto;padding-top:12px;color:var(--muted)}
+.note strong{color:var(--ink)}
+footer{font-size:.88rem;color:var(--muted);padding:22px 0 32px}
+dialog{width:min(92%,555px);padding:26px;color:var(--ink)}
+dialog::backdrop{background:#10203977}
+dialog h3{margin-top:18px}
+dialog p{font-size:.96rem}
+#close{font-size:1.5rem;padding:0 7px}
+@media(max-width:1050px){.wrap{padding:0 2.5%}.panel{padding:18px}.grid{gap:13px;grid-template-columns:minmax(0,1fr) 330px}.legend{gap:9px}}
+@media(max-width:870px){.grid{grid-template-columns:1fr;grid-template-areas:'ecg' 'ais' 'clinical' 'models'}.tagline,.selectrow>span{display:none}.heading{align-items:flex-start;flex-wrap:wrap}.bar{height:64px}.wrap{max-width:760px;padding:0 4%}.selectrow{flex-wrap:wrap;gap:7px}.heading{margin:24px 0 15px}.chart{margin:10px 0}.condition{padding:12px 0}}
+@media(max-width:600px){.bar,nav,.brand{gap:6px}.brand{font-size:1.14rem}.brand svg{width:31px}nav button,#download{padding:7px;font-size:.875rem}.panel{padding:16px 13px}.heading p{font-size:.94rem}.selectrow{margin-bottom:9px}#choices{width:100%}#choices button{flex:1;font-size:.875rem;padding:8px 4px}.row{align-items:flex-start;gap:5px}.switch button{padding:5px 7px}.controls{gap:4px}#window{margin:0 5px}output{font-size:.78rem}.legend{font-size:.82rem}.mean{padding:6px}.legend strong{margin-left:0}footer{align-items:flex-start;flex-direction:column}h2{font-size:1.07rem}.fields{gap:6px}.fields input,select{padding:8px 4px}.ecg .row p{font-size:.81rem}}
+@media print{@page{size:A4 landscape;margin:8mm}body{print-color-adjust:exact}.wrap{padding:0;max-width:none}.bar{height:44px}.heading{margin:10px 0}.grid{grid-template-columns:1.8fr 1fr;grid-template-areas:'ecg clinical' 'ais models';gap:8px}.panel{padding:10px;break-inside:avoid}.chart svg{max-height:172px}.chart{margin:2px 0}.condition{padding:4px 0}.fields,#tabs,#terms,footer{margin:4px 0;padding:3px 0}nav,#download,#reset,.selectrow,.controls button,#window,dialog{display:none}html{font-size:13px}}
+.brand{white-space:nowrap}
+@media(max-width:365px){nav svg{display:none}nav button{padding:6px 4px}.brand{font-size:1rem}.brand svg{width:26px}#choices button{font-size:.81rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2257d7"/><path d="M5 21h7l4-11 6 21 4-15 3 5h6" stroke="white" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>AIS-Fusion</div>
+<div class="tagline">Research prototype</div>
+<nav><button id="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg>Methods</button>
+<button id="print"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM6 12h1"/></svg>Print</button></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Exercise ECG explorer</h1><p>Inspect a single-lead recording and its illustrative AI-ECG Ischemia Score (AIS).</p></div>
+<div class="pill">Synthetic data only</div></div>
+<div class="selectrow"><span>Recording</span><div role="group" aria-label="Synthetic recordings" id="choices"><button aria-pressed="true">Gradual rise</button><button aria-pressed="false">Intervals</button><button aria-pressed="false">Early recovery</button></div>
+<button id="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Sample CSV</button></div>
+<div class="grid">
+<section class="panel ecg">
+<div class="row"><div><h2>ECG waveform</h2><p id="meta"></p></div>
+<div class="switch"><button id="raw" aria-pressed="true">Raw</button><button id="clean" aria-pressed="false">Clean</button></div></div>
+<div class="chart" id="trace"></div>
+<div class="controls"><button aria-label="Previous window" id="prev">‹</button><button aria-label="Next window" id="next">›</button>
+<input id="window" type="range" aria-label="Window start time" min="0" value="0" step="1">
+<output id="stamp" for="window"></output></div>
+</section>
+<section class="panel ais">
+<div class="row"><div><h2>AIS trajectory</h2><p>Simulated scores · Select a point to inspect its ECG</p></div><span class="mean">Mean <b id="mean"></b></span></div>
+<div class="chart" id="curve"></div>
+<div class="legend"><span><i></i>Segment AIS</span><span><i class="dash"></i>Exercise AIS</span><strong id="selected"></strong></div>
+</section>
+<section class="panel clinical">
+<div class="row"><h2>Clinical inputs</h2><button id="reset">Reset</button></div>
+<p>Edit a fictional profile to explore the model inputs.</p>
+<form id="profile" autocomplete="off">
+<div class="fields">
+<label>Age (yr)<input type="number" min="18" max="100" step="1" id="age" required></label>
+<label>Sex<select id="sex"><option value="0">Female</option><option value="1">Male</option></select></label>
+<label>BMI (kg/m²)<input type="number" id="bmi" min="10" max="80" step=".1" required></label>
+</div>
+<label class="condition">Hypertension<input type="checkbox" role="switch" id="hypertension"></label>
+<label class="condition">Diabetes<input type="checkbox" role="switch" id="diabetes"></label>
+<label class="condition">Hyperlipidemia<input type="checkbox" role="switch" id="hyperlipidemia"></label>
+</form></section>
+<section class="panel models">
+<h2>Model comparison</h2><p>Choose a model to see which inputs it uses.</p>
+<div id="tabs" role="group" aria-label="Model selection"><button>M1</button><button>M2</button><button>M3</button><button aria-pressed="true">M4</button></div>
+<div aria-live="polite"><h3 id="modelName"></h3><div id="terms"></div></div>
+<div class="note"><strong>Inference unavailable</strong><br>Net1D and fitted coefficients are not included. CAD probability and risk strata are withheld.</div>
+</section>
+</div>
+<footer>For research demonstration only. Do not use for clinical decisions.<span>AIS-Fusion &nbsp; / &nbsp; v0.1</span></footer>
+</main>
+<dialog id="help" aria-labelledby="helpTitle"><div class="row"><h2 id="helpTitle">How to read this demo</h2><button id="close" aria-label="Close">×</button></div>
+<h3>1 · Synthetic ECG</h3><p>Each trace uses a mathematical pulse generator. Raw adds baseline drift and noise to the clean signal. Neither trace comes from a participant. The CSV contains time in seconds and the raw signal in arbitrary units.</p>
+<h3>2 · Exercise AIS</h3><p>Each 10-second window contains 5,000 samples. The next starts 5 seconds later. In the study pipeline, Net1D produces one logit per window. A sigmoid converts each logit to a score, then all scores are averaged.</p>
+<p>Here a separate formula generates the example scores. The waveform toggle only changes the view. No trained network runs in this preview.</p>
+<h3>3 · CAD detection</h3><p>M1 uses age, sex and BMI. The Clinical Model adds three conditions. M3 adds Exercise AIS to M1. AIS-Fusion adds Exercise AIS to the Clinical Model. The final workflow applies two fixed thresholds to the estimated probability of coronary artery disease (CAD).</p>
+<p>This preview displays inputs only. Profile changes stay in memory on this device.</p></dialog>
+<script>// The default page has no inference provider, network dependency or fitted data.
+const Pipeline = (() => {
+  const rate=500, size=5000, stride=2500;
+  const keys=['age','sex','bmi','hypertension','diabetes','hyperlipidemia','ais'];
+  const features=[keys.slice(0,3), keys.slice(0,6), [...keys.slice(0,3),'ais'], keys];
+  function requireValue(ok, message) { if(!ok) throw new Error(message); }
+  function validate(record) {
+    requireValue(record?.rate===rate && record.lead==='I','Expected Lead I at 500 Hz');
+    const x=record.samples;
+    requireValue(x instanceof Float32Array && x.length>=size && x.length<=rate*3600 && x.every(Number.isFinite),'Invalid ECG array or duration');
+    return 1+Math.floor((x.length-size)/stride);
+  }
+  function segment(samples,i) {
+    requireValue(Number.isInteger(i) && i>=0 && i*stride+size<=samples.length,'Incomplete segment');
+    return samples.subarray(i*stride,i*stride+size);
+  }
+  function summarize(values, count) {
+    const scores=Array.from(values);
+    requireValue(count>0 && scores.length===count && scores.every(v=>Number.isFinite(v)&&v>=0&&v<=1),'Invalid scores');
+    return {scores,mean:scores.reduce((a,b)=>a+b,0)/count};
+  }
+  const sigmoid=x=>1/(1+Math.exp(-x));
+  // Provider owns filtering, normalization and model-specific tensor preparation.
+  async function run(record,provider) {
+    const count=validate(record);
+    requireValue(typeof provider?.preprocess==='function' && typeof provider.logits==='function','No ECG model connected');
+    const windows=await provider.preprocess(record,{size,stride,count});
+    requireValue(windows.length===count && Array.from(windows).every(w=>w instanceof Float32Array && w.length===size && w.every(Number.isFinite)),'Invalid preprocessed windows');
+    const logits=Array.from(await provider.logits(windows));
+    requireValue(logits.length===count && logits.every(Number.isFinite),'Expected one logit per segment');
+    return summarize(logits.map(sigmoid),count);
+  }
+  // Each ordered term has explicit scaling, including identity transformations.
+  function predict(clinical,ais,config) {
+    requireValue(config?.models?.length===4,'No fitted models connected');
+    const x={...clinical,ais};
+    requireValue(keys.every(k=>Number.isFinite(x[k])) && x.age>0 && x.bmi>0 && ais>=0 && ais<=1 &&
+      ['sex',...keys.slice(3,6)].every(k=>[0,1].includes(x[k])),'Invalid inputs');
+    const {low,high}=config;
+    requireValue(Number.isFinite(low)&&Number.isFinite(high)&&low>=0&&low<high&&high<=1,'Invalid thresholds');
+    const scores=features.map((list,i)=>{
+      const m=config.models[i];
+      requireValue(Number.isFinite(m?.intercept)&&m.terms?.length===list.length,'Invalid model');
+      let z=m.intercept;
+      list.forEach((k,j)=>{
+        const t=m.terms[j];
+        requireValue(t?.key===k && [t.beta,t.center,t.scale].every(Number.isFinite) && t.scale>0,'Invalid coefficient or feature order');
+        z+=t.beta*(x[k]-t.center)/t.scale;
+      });
+      requireValue(Number.isFinite(z),'Invalid linear predictor');
+      return sigmoid(z);
+    });
+    return {scores,tier:scores[3]>=high?'High':scores[3]>=low?'Intermediate':'Low'};
+  }
+  return {rate,size,stride,features,validate,segment,summarize,run,predict};
+})();
+
+// Analytic teaching signals. No source recordings, learned values or clinical labels.
+function makeExample(id) {
+  const seconds=[420,360,240][id];
+  const ramp=x=>Math.max(0,Math.min(x,1));
+  const load=t=>{
+    const x=t/seconds;
+    if(id===1) return Math.max(...[.25,.50,.75].map(c=>Math.exp(-((x-c)**2)/.007)));
+    const peak=id===0?.73:.54;
+    return x<peak?ramp((x-.09)/(peak-.09)):Math.exp(-(x-peak)*6.8);
+  };
+  const pulse=(x,c,w)=>Math.exp(-.5*((x-c)/w)**2);
+  const samples=new Float32Array(seconds*500), clean=new Float32Array(samples.length);
+  let phase=0, seed=37+id;
+  for(let j=0;j<samples.length;j++){
+    const t=j/500, effort=load(t);
+    phase=(phase+(71+effort*68+2*Math.sin(t*1.8))/30000)%1;
+    clean[j]=.11*pulse(phase,.15,.032)-.12*pulse(phase,.284,.015)
+      +1.04*pulse(phase,.32,.012)-.24*pulse(phase,.35,.018)+.26*pulse(phase,.62,.066);
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    samples[j]=clean[j]+.07*Math.sin(t*2.1)+(.035+effort*.05)*(seed/4294967296-.5)+.009*Math.sin(314*t);
+  }
+  const record={samples,rate:500,lead:'I'};
+  const n=Pipeline.validate(record);
+  // This invented sequence is independent of the waveform. It never feeds predict().
+  const values=Array.from({length:n},(_,i)=>.14+.52*load(i*5+5)+.028*Math.sin(i*.6)+.034*Math.cos(i*1.8)+.017*Math.sin(i*4.1));
+  return {record,clean,seconds,...Pipeline.summarize(values,n)};
+}
+
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const profiles=[[52,0,23,1,0,0],[61,1,26,0,0,1],[47,1,24,0,0,0]];
+const vars=Pipeline.features[1];
+const group=id=>Array.from($(id).querySelectorAll('button'));
+const mark=(buttons,i)=>buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+let example, current=0, index=0, model=3, clean=false;
+const time=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const line=(x,y,a,b,color,attrs='')=>`<path d="M${x} ${y}L${a} ${b}" stroke="${color}" ${attrs}/>`;
+const label=(x,y,t,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="#566b87">${t}</text>`;
+function draw(id,w,h,body,title){
+  $(id).innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+function drawTrace(){
+  const w=Math.max(260,$('trace').clientWidth),h=w<480?170:202;
+  const data=Pipeline.segment(clean?example.clean:example.record.samples,index);
+  const x=t=>10+(w-20)*t/10, y=v=>(h-26)*(.76-v*.58);
+  let g='';
+  for(let j=0;j<=50;j++)g+=line(x(j/5),2,x(j/5),h-25,j%5?'#eef3fb':'#d9e4f3');
+  for(let j=0;j<=16;j++)g+=line(10,2+(h-27)*j/16,w-10,2+(h-27)*j/16,j%4?'#eff3f9':'#dde7f4');
+  let path='';
+  for(let j=0;j<data.length;j++)path+=(j?'L':'M')+x(j/500).toFixed(2)+' '+y(data[j]).toFixed(2);
+  g+=`<path d="${path}" stroke="#2058d5" fill="none" stroke-width="${w<480?1.1:1.45}" stroke-linejoin="round"/>`;
+  for(let t=0;t<=10;t+=w<500?2:1)g+=label(x(t),h-5,t===10?'10 s':t);
+  draw('trace',w,h,g,'Synthetic ECG in arbitrary units, starting at '+time(5*index));
+}
+function drawCurve(){
+  const w=Math.max(260,$('curve').clientWidth),h=w<480?192:220;
+  const n=example.scores.length,x=i=>34+(w-57)*i/(n-1),y=v=>12+(h-40)*(1-v);
+  let g='<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#159f94" stop-opacity=".26"/><stop offset="1" stop-color="#159f94" stop-opacity=".02"/></linearGradient></defs>';
+  for(let j=0;j<=4;j++){
+    const v=j/4;
+    g+=line(x(0),y(v),x(n-1),y(v),'#e3eaf1')+label(27,y(v)+4,v.toFixed(2),'end');
+  }
+  for(let j=0;j<n;j+=w<510?24:12)g+=label(x(j),h-6,time(j*5));
+  const path=example.scores.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  const sx=x(index),sy=y(example.scores[index]);
+  g+=`<path d="${path}L${x(n-1)} ${y(0)}L34 ${y(0)}Z" fill="url(#area)"/>`;
+  g+=line(34,y(example.mean),w-23,y(example.mean),'#788da2','stroke-dasharray="5 4" stroke-width="1.5"');
+  g+=`<path d="${path}" stroke="#00887c" fill="none" stroke-width="2.4" stroke-linejoin="round"/>`;
+  g+=line(sx,12,sx,y(0),'#00887c','stroke-dasharray="3 3"');
+  g+=`<circle cx="${sx}" cy="${sy}" r="10" fill="#00887c25"/><circle cx="${sx}" cy="${sy}" r="5.5" fill="#00887c" stroke="white" stroke-width="2"/>`;
+  draw('curve',w,h,g,'Illustrative AIS by segment start time. Use the waveform slider for keyboard navigation.');
+}
+function seek(i) {
+  const last=example.scores.length-1;
+  index=Math.min(last,Math.max(0,i));
+  $('prev').disabled=index===0;
+  $('next').disabled=index===last;
+  $('window').max=last;
+  $('window').value=index;
+  $('stamp').textContent=time(index*5)+' – '+time(index*5+10);
+  $('window').setAttribute('aria-valuetext',$('stamp').textContent);
+  $('selected').textContent='Window '+(index+1)+' / '+(last+1)+' · '+example.scores[index].toFixed(3);
+  drawTrace();drawCurve();
+}
+function updateInputs(){
+  const [a,s,b,...rest]=vars.map($);
+  const names=['Demographic model','Clinical Model','Demographics + AIS','AIS-Fusion Model'];
+  $('modelName').textContent=names[model];
+  const values={age:'Age '+(a.validity.valid?a.value:'—'),sex:s.value==='1'?'Male':'Female',bmi:'BMI '+(b.validity.valid?b.value:'—'),ais:'AIS '+example.mean.toFixed(3)};
+  rest.forEach((el,i)=>values[el.id]=['HTN','DM','HLD'][i]+(el.checked?' +':' −'));
+  $('terms').replaceChildren(...Pipeline.features[model].map(k=>{
+    const item=document.createElement('span');item.textContent=values[k];return item;
+  }));
+}
+function reset(){
+  vars.forEach((k,j)=>{const v=profiles[current][j];if(j<3)$(k).value=v;else $(k).checked=Boolean(v)});
+  updateInputs();
+}
+function choose(i){
+  current=i;example=makeExample(i);
+  mark(group('choices'),i);
+  $('meta').textContent='Lead I · 500 Hz · '+example.seconds/60+' min · 10 s window';
+  $('mean').textContent=example.mean.toFixed(3);
+  reset();seek(Math.floor(example.scores.length*.4));
+}
+group('choices').forEach((b,i)=>b.onclick=()=>choose(i));
+group('tabs').forEach((b,i)=>b.onclick=()=>{model=i;mark(group('tabs'),i);updateInputs()});
+[$('raw'),$('clean')].forEach((b,i)=>b.onclick=()=>{clean=!!i;mark([$('raw'),$('clean')],i);drawTrace()});
+$('prev').onclick=()=>seek(index-1);
+$('next').onclick=()=>seek(index+1);
+$('window').oninput=e=>seek(Number(e.target.value));
+$('curve').onclick=e=>{
+  const r=$('curve').querySelector('svg').getBoundingClientRect();
+  const w=Math.max(260,$('curve').clientWidth);
+  seek(Math.round(((e.clientX-r.left)*w/r.width-34)/(w-57)*(example.scores.length-1)));
+};
+document.addEventListener('keydown',e=>{
+  if($('help').open || e.altKey || e.ctrlKey || e.metaKey || ['INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(index+(e.key==='ArrowLeft'?-1:1))}
+});
+$('profile').onsubmit=e=>e.preventDefault();
+$('profile').oninput=updateInputs;
+$('reset').onclick=reset;
+$('print').onclick=()=>window.print();
+$('about').onclick=()=>$('help').showModal();
+$('close').onclick=()=>$('help').close();
+$('download').onclick=()=>{
+  const rows=['time_s,lead_I_au'];
+  example.record.samples.forEach((v,i)=>rows.push((i/500).toFixed(3)+','+v.toFixed(6)));
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'text/csv'}));
+  link.download='synthetic-ecg-'+(current+1)+'.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+choose(0);
+window.addEventListener('resize',()=>{drawTrace();drawCurve()});
+})();
+</script>
+</body></html>

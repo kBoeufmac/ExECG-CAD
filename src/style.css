@@ -1,0 +1,79 @@
+*{box-sizing:border-box}
+:root{--blue:#1e53cd;--teal:#007f78;--ink:#132645;--muted:#55667e;--line:#dce4ee;--tint:#edf3ff;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f4f7fb}
+body,h1,h2,h3,p{margin:0}
+.wrap{max-width:1330px;margin:auto;padding:0 4%}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.brand,nav,button,.row,.heading,.selectrow,#choices,.switch,.controls,.legend,.condition,footer,#tabs,.legend span{display:flex;align-items:center}
+.bar{height:74px;gap:20px}
+.brand{font-size:1.35rem;font-weight:740;letter-spacing:-.7px;gap:10px}
+.brand svg{width:37px}
+.tagline{border-left:1px solid var(--line);padding-left:20px;color:var(--muted);font-size:.95rem}
+nav{margin-left:auto;gap:8px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--blue)}
+button{cursor:pointer;border:0;background:none;gap:7px;border-radius:8px;padding:9px 13px;font-size:.91rem;font-weight:550;justify-content:center;white-space:nowrap}
+button svg{width:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button:hover{background:var(--tint);color:var(--blue)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #4c94ff;outline-offset:2px}
+#print,.controls button{border:1px solid var(--line)}
+.heading,.row,footer,.condition{justify-content:space-between;gap:12px}
+.heading{margin:30px 0 22px}
+h1{font-size:clamp(1.8rem,3vw,2.24rem);line-height:1.18;letter-spacing:-.04em}
+h2{font-size:1.18rem;letter-spacing:-.025em}
+h3{font-size:1rem;letter-spacing:-.015em}
+p{color:var(--muted);margin-top:5px}
+.pill{white-space:nowrap;color:#13695e;background:#e2f4ee;border:1px solid #c5e7dc;border-radius:20px;padding:6px 13px;font-size:.88rem;font-weight:600}
+.selectrow{gap:15px;margin-bottom:18px;font-weight:600;font-size:.94rem}
+#choices,.switch,#tabs{background:#e6ecf5;border-radius:10px;padding:4px;gap:2px}
+#choices button,.switch button,#tabs button{color:#475973;padding:7px 15px}
+#choices button[aria-pressed=true],.switch button[aria-pressed=true],#tabs button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #16335221}
+#download,#reset{color:var(--blue);margin-left:auto}
+#reset{padding:3px 6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(345px,1fr);grid-template-areas:'ecg clinical' 'ais models';gap:18px}
+.ecg{grid-area:ecg}.clinical{grid-area:clinical}.ais{grid-area:ais}.models{grid-area:models}
+.panel,dialog{background:white;border-radius:18px;box-shadow:0 3px 10px #20335e05;border:1px solid var(--line);padding:22px 24px;min-width:0}
+.panel p,.legend,.note,.condition,.mean{font-size:.9rem}
+.ecg,.ais,.models,.clinical{display:flex;flex-direction:column}
+.ecg .row p,.ais .row p{margin-top:3px}
+.switch,#tabs{background:#f0f3f8}
+.switch button{font-size:.88rem;padding:6px 11px}
+.chart{margin:14px 0 9px;flex:1;display:flex;align-items:center;min-width:0}
+.chart svg{display:block;width:100%;overflow:visible}
+#curve svg{cursor:crosshair;touch-action:pan-y}
+.controls{gap:6px;font-variant-numeric:tabular-nums}
+.controls button{font:1.45rem/1 Arial;padding:0 0 3px;width:33px;height:33px}
+#window{flex:1;min-width:55px;margin:0 10px;height:6px;cursor:pointer}
+output{font:600 .89rem/1.4 ui-monospace,monospace;white-space:nowrap}
+.mean{white-space:nowrap;color:var(--teal);background:#e5f6f2;border-radius:8px;padding:7px 11px}
+.mean b{margin-left:4px}
+.legend{gap:17px;color:var(--muted);flex-wrap:wrap}
+.legend strong{margin-left:auto;color:var(--teal)}
+.legend i{width:18px;display:inline-block;border-top:3px solid var(--teal);margin-right:6px}
+.legend .dash{border-top:2px dashed #75879d}
+.fields{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;margin:20px 0 14px}
+.fields label{min-width:0;font-size:.875rem;color:var(--muted);font-weight:500}
+.fields input,select{width:100%;padding:9px 8px;border-radius:8px;background:#fbfcff;border:1px solid #cfd9e8;margin-top:5px;font-weight:550;font-size:1rem;color:var(--ink)}
+input:invalid{border-color:#bf5442}
+.condition{border-top:1px solid #edf1f6;padding:10px 0;cursor:pointer;font-weight:500}
+.condition input{appearance:none;width:36px;height:21px;border-radius:16px;background:#c6d0de;margin:0;cursor:pointer;padding:3px}
+.condition input:checked{background:var(--blue)}
+.condition input:before{content:"";display:block;height:15px;width:15px;border-radius:50%;background:white;box-shadow:0 1px 3px #102a4733}
+.condition input:checked:before{transform:translateX(15px)}
+#tabs{margin:14px 0}
+#tabs button{flex:1;padding:5px 0}
+#terms{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+#terms span{font-size:.875rem;border-radius:5px;background:var(--tint);color:#254788;padding:3px 7px}
+.note{line-height:1.4;border-top:1px solid var(--line);margin-top:auto;padding-top:12px;color:var(--muted)}
+.note strong{color:var(--ink)}
+footer{font-size:.88rem;color:var(--muted);padding:22px 0 32px}
+dialog{width:min(92%,555px);padding:26px;color:var(--ink)}
+dialog::backdrop{background:#10203977}
+dialog h3{margin-top:18px}
+dialog p{font-size:.96rem}
+#close{font-size:1.5rem;padding:0 7px}
+@media(max-width:1050px){.wrap{padding:0 2.5%}.panel{padding:18px}.grid{gap:13px;grid-template-columns:minmax(0,1fr) 330px}.legend{gap:9px}}
+@media(max-width:870px){.grid{grid-template-columns:1fr;grid-template-areas:'ecg' 'ais' 'clinical' 'models'}.tagline,.selectrow>span{display:none}.heading{align-items:flex-start;flex-wrap:wrap}.bar{height:64px}.wrap{max-width:760px;padding:0 4%}.selectrow{flex-wrap:wrap;gap:7px}.heading{margin:24px 0 15px}.chart{margin:10px 0}.condition{padding:12px 0}}
+@media(max-width:600px){.bar,nav,.brand{gap:6px}.brand{font-size:1.14rem}.brand svg{width:31px}nav button,#download{padding:7px;font-size:.875rem}.panel{padding:16px 13px}.heading p{font-size:.94rem}.selectrow{margin-bottom:9px}#choices{width:100%}#choices button{flex:1;font-size:.875rem;padding:8px 4px}.row{align-items:flex-start;gap:5px}.switch button{padding:5px 7px}.controls{gap:4px}#window{margin:0 5px}output{font-size:.78rem}.legend{font-size:.82rem}.mean{padding:6px}.legend strong{margin-left:0}footer{align-items:flex-start;flex-direction:column}h2{font-size:1.07rem}.fields{gap:6px}.fields input,select{padding:8px 4px}.ecg .row p{font-size:.81rem}}
+@media print{@page{size:A4 landscape;margin:8mm}body{print-color-adjust:exact}.wrap{padding:0;max-width:none}.bar{height:44px}.heading{margin:10px 0}.grid{grid-template-columns:1.8fr 1fr;grid-template-areas:'ecg clinical' 'ais models';gap:8px}.panel{padding:10px;break-inside:avoid}.chart svg{max-height:172px}.chart{margin:2px 0}.condition{padding:4px 0}.fields,#tabs,#terms,footer{margin:4px 0;padding:3px 0}nav,#download,#reset,.selectrow,.controls button,#window,dialog{display:none}html{font-size:13px}}
+.brand{white-space:nowrap}
+@media(max-width:365px){nav svg{display:none}nav button{padding:6px 4px}.brand{font-size:1rem}.brand svg{width:26px}#choices button{font-size:.81rem}}

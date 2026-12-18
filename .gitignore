@@ -1,0 +1,16 @@
+.openai/
+node_modules/
+.env*
+*.csv
+*.tsv
+*.parquet
+*.npy
+*.npz
+*.pt
+*.pth
+*.onnx
+*.pkl
+*.joblib
+*.zip
+*.pdf
+.DS_Store
