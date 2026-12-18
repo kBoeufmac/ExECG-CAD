@@ -1,5 +1,7 @@
 # AIS-Fusion
 
+**[Open the live AIS-Fusion demo](https://kboeufmac.github.io/ais-fusion/)** · Synthetic data only · No download required
+
 An interactive research prototype for exploring single-lead exercise ECG and the AI-ECG Ischemia Score (AIS). The demo runs locally in a browser, with no external libraries or network calls from the app.
 
 **v0.1 uses synthetic signals, fictional profiles and illustrative scores only.** It contains no participant recordings, trained weights, fitted coefficients or study thresholds. It does not estimate disease probability or recommend care.
