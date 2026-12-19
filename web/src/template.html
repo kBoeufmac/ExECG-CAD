@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>ExECG-CAD · Exercise ECG explorer</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#0a726d"/><path d="M5 23h8l4-14 6 23 5-16 3 7h6" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>ExECG-CAD</div>
+    <span class="version">Research demo · v0.2</span>
+    <nav>
+      <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Reset</button>
+      <button id="print"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM6 12h1"/></svg>Print</button>
+      <a href="https://github.com/kBoeufmac/ExECG-CAD" rel="noopener noreferrer" target="_blank">GitHub<svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Exercise ECG explorer</h1><p>Explore single-lead exercise ECG and clinical factors for coronary artery disease (CAD) detection.</p></div>
+    <span class="badge">Simulated inference</span>
+  </div>
+  <noscript>Enable JavaScript to explore the synthetic recordings locally.</noscript>
+  <section aria-labelledby="inputTitle">
+    <div class="row">
+      <h2 id="inputTitle"><span class="num">01</span>ECG input</h2>
+      <button id="download" class="action"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download sample CSV</button>
+    </div>
+    <p>Choose a synthetic exercise recording or open a de-identified file on this device.</p>
+    <div class="choices" role="group" aria-label="ECG source">
+      <button class="case" aria-pressed="true"><b>Gradual rise</b><small>07:00 · Synthetic</small></button>
+      <button class="case" aria-pressed="false"><b>Intervals</b><small>06:00 · Synthetic</small></button>
+      <button class="case" aria-pressed="false"><b>Early recovery</b><small>04:00 · Synthetic</small></button>
+      <button id="open" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span><b>Open local CSV</b><small>Signal preview only</small></span></button>
+    </div>
+    <input type="file" id="file" accept=".csv,text/csv" hidden aria-label="Local ECG in CSV format">
+    <div class="spec"><strong>CSV format</strong> &nbsp;<code>time_s,lead_I_mV</code> &nbsp;·&nbsp; Lead I in mV &nbsp;·&nbsp; <strong>500 Hz preferred</strong> &nbsp;·&nbsp; 10 s to 10 min &nbsp;·&nbsp; up to 16 MiB</div>
+    <details>
+      <summary>File instructions and privacy</summary>
+      <p>Use the exact header above and two comma-separated numeric columns. Start at 0 seconds and use evenly spaced timestamps with six or more decimal places. Use a whole-number rate from 100 to 2,000 Hz. Do not include gaps, duplicate times, missing values or identifiers.</p>
+      <pre>time_s,lead_I_mV
+0.000000,0.012
+0.002000,0.018
+0.004000,0.021</pre>
+      <p>The browser reads the file into memory for waveform inspection. The app does not transmit or save it. Reset clears the preview. The sample download always contains synthetic data. The app cannot check the lead, units, exercise protocol or clinical quality.</p>
+    </details>
+    <p id="fileStatus" role="status" hidden></p>
+  </section>
+
+  <section aria-labelledby="prepTitle">
+    <div class="row">
+      <h2 id="prepTitle"><span class="num">02</span>Signal processing</h2>
+      <div class="switch" role="group" aria-label="Waveform view"><button id="raw" aria-pressed="false">Raw</button><button id="filtered" aria-pressed="true">Filtered</button><button id="normalized" aria-pressed="false">Normalized</button></div>
+    </div>
+    <p id="source"></p>
+    <div class="plot" id="trace"></div>
+    <div class="controls">
+      <button id="prev" aria-label="Previous ECG segment">‹</button>
+      <button id="next" aria-label="Next ECG segment">›</button>
+      <input id="window" type="range" aria-label="ECG segment" min="0" value="0" step="1">
+      <output id="stamp" for="window"></output>
+    </div>
+    <p class="meta">Preview settings &nbsp;·&nbsp; Resample to 500 Hz if needed &nbsp;·&nbsp; 0.5–40 Hz band-pass &nbsp;·&nbsp; 50 Hz notch &nbsp;·&nbsp; Z-score per 10 s segment &nbsp;·&nbsp; 5 s overlap</p>
+  </section>
+
+  <div id="localNote" class="local" hidden><strong>End of local waveform preview.</strong> The remaining panels show the synthetic Gradual rise example. Your CSV contributes no data to the simulated scores or risk group.</div>
+  <section aria-labelledby="aisTitle">
+    <div class="row">
+      <h2 id="aisTitle"><span class="num">03</span>AIS trajectory</h2>
+      <span class="sim" id="aisOrigin"></span>
+    </div>
+    <p>Each point represents a simulated AI-ECG Ischemia Score (AIS) for one 10-second segment. Exercise AIS is the mean over the recording.</p>
+    <div class="stats">
+      <div>Segment AIS <b id="selected"></b></div>
+      <div>Exercise AIS <b id="mean"></b></div>
+      <span id="count"></span>
+    </div>
+    <div class="plot" id="curve"></div>
+    <div class="legend"><span><i></i>Segment AIS</span><span><i class="dash"></i>Exercise AIS</span><b id="cursor"></b></div>
+    <input id="marker" type="range" min="0" step="1" value="0" aria-label="Inspect a simulated AIS segment">
+    <p id="hint" class="meta"></p>
+  </section>
+
+  <section aria-labelledby="resultTitle">
+    <div class="row">
+      <h2 id="resultTitle"><span class="num">04</span>CAD risk stratification</h2>
+      <span class="sim" id="resultOrigin"></span>
+    </div>
+    <p>Try a fictional profile. The AIS-Fusion Model combines Exercise AIS with these six clinical variables.</p>
+    <form id="profile" autocomplete="off">
+      <div class="fields">
+        <label>Age (years)<input type="number" min="18" max="100" step="1" id="age" required></label>
+        <label>Sex<select id="sex"><option value="0">Female</option><option value="1">Male</option></select></label>
+        <label>BMI (kg/m²)<input type="number" id="bmi" min="10" max="80" step=".1" required></label>
+        <label class="condition">Hypertension<input type="checkbox" role="switch" id="hypertension"></label>
+        <label class="condition">Diabetes<input type="checkbox" role="switch" id="diabetes"></label>
+        <label class="condition">Hyperlipidemia<input type="checkbox" role="switch" id="hyperlipidemia"></label>
+      </div>
+    </form>
+    <div id="error" role="alert" hidden>Use an age of 18–100 whole years and a BMI of 10–80 with at most one decimal place.</div>
+    <div id="report" aria-live="polite">
+      <div class="outcome">
+        <div><span>Simulated CAD probability</span><strong id="probability"></strong></div>
+        <div class="tiers">
+          <span>Illustrative risk group</span>
+          <div id="tier"><span>Low</span><span>Intermediate</span><span>High</span></div>
+        </div>
+      </div>
+      <p class="follow"><strong>Example follow-up</strong> <span id="advice"></span></p>
+    </div>
+    <p class="meta">All scores, probabilities and cutoffs are fictional. No trained model runs here. These examples cannot guide an individual's care.</p>
+  </section>
+  <footer>
+    <strong>For non-commercial research demonstration only.</strong>
+    The underlying study used UK Biobank data. Participant characteristics, CAD prevalence and exercise ECG protocols may differ in other populations and settings. All results and follow-up text shown here are simulated. They provide no medical advice and must not be used for diagnosis, treatment or decisions about seeking care.
+  </footer>
+</main>
+<script>/*JS*/</script>
+</body></html>

@@ -1,42 +1,72 @@
-# AIS-Fusion
+# ExECG-CAD
 
-**[Open the live AIS-Fusion demo](https://kboeufmac.github.io/ais-fusion/)** · Synthetic data only · No download required
+**Single-lead exercise ECG for coronary artery disease detection**
 
-An interactive research prototype for exploring single-lead exercise ECG and the AI-ECG Ischemia Score (AIS). The demo runs locally in a browser, with no external libraries or network calls from the app.
+**[Open the interactive demo ↗](https://kboeufmac.github.io/ExECG-CAD/)** &nbsp; · &nbsp; [Study overview](#study-overview) &nbsp; · &nbsp; [Model availability](#model-availability) &nbsp; · &nbsp; [Run locally](#run-locally)
 
-**v0.1 uses synthetic signals, fictional profiles and illustrative scores only.** It contains no participant recordings, trained weights, fitted coefficients or study thresholds. It does not estimate disease probability or recommend care.
+Can a single ECG lead recorded during an exercise stress test help detect coronary artery disease (CAD)? ExECG-CAD is the companion repository for *Exercise Single-Lead AI-ECG for Coronary Artery Disease Detection: Development and Proof-of-Concept Study*.
 
-## Explore the demo
+[![Synthetic example showing a 10-second ECG segment, simulated AIS trajectory and mean Exercise AIS. Open the interactive demo.](docs/overview.svg)](https://kboeufmac.github.io/ExECG-CAD/)
 
-Download [index.html](docs/index.html) using GitHub's download button and open it in a current browser. The same standalone file is available at the root of the `gh-pages` publication branch.
+> **Research preview v0.2** · The [demo](https://kboeufmac.github.io/ExECG-CAD/) uses synthetic examples and simulated outputs. There are no trained weights in this release. Opening a local CSV enables waveform processing only.
 
-1. Choose a recording. Raw adds drift and noise to a clean mathematical signal. Download a synthetic recording with **Sample CSV**.
-2. Click the trajectory or move the slider to inspect a 10-second segment. Arrow keys move in 5-second steps.
-3. Change a fictional profile and switch between M1, Clinical Model (M2), M3 and AIS-Fusion (M4) to compare feature sets. Profile changes do not alter the ECG or simulated AIS.
+## Study overview
 
-## Development
+The study used single-lead exercise ECGs from **UK Biobank** to investigate detection of previously recorded CAD. The primary analysis compared participants with CAD recorded before ECG acquisition against participants with no CAD record. The reference labels came from clinical records. The study does not establish performance for detecting previously undiagnosed disease.
 
-Edit the files in `src/`. Rebuild and run the checks with Node.js 20 or later. No package installation is needed.
+| From signal to estimate | What the study model does |
+| --- | --- |
+| **Exercise ECG** | Divides a 500 Hz recording into 10-second segments with a 5-second overlap. Preprocessing includes band-pass and power-line notch filtering and segment-wise z-score normalization. |
+| **Segment-level AIS** | A one-dimensional residual convolutional neural network (Net1D) produces a logit for each segment. Applying a sigmoid gives the **AI-ECG Ischemia Score (AIS)** on a scale from 0 to 1. |
+| **Exercise AIS** | Averages segment-level AIS across all eligible segments from a participant's exercise ECG recording(s). Each segment contributes equally. |
+| **AIS-Fusion Model** | Combines Exercise AIS with age, sex, body mass index (BMI), hypertension, diabetes and hyperlipidemia in a logistic regression model to estimate CAD probability. Two fixed thresholds define low-, intermediate- and high-risk groups. |
+
+**Exercise AIS and estimated CAD probability have different meanings.** The first summarizes the ECG. The second incorporates clinical information. The primary outcome concerns CAD detection. A separate exploratory survival analysis examined subsequent CAD events.
+
+### Study design
+
+Participants were kept together across all their eligible recordings and segments. The three CAD detection cohorts had distinct roles.
+
+| Cohort | Role |
+| --- | --- |
+| Training Cohort | Network training, fitting the downstream models and setting decision thresholds. |
+| Internal Test Cohort | Checkpoint selection and internal evaluation. Reuse for checkpoint selection may make internal estimates optimistic. |
+| External Validation Cohort | Evaluation at a held-out UK Biobank assessment centre with the model, preprocessing and thresholds fixed. |
+
+### Main findings
+
+In both evaluation cohorts, Exercise AIS discriminated CAD better than **Resting AIS** and the **Data-Adaptive Duke-Inspired Score (DADIS)**. Resting AIS used the first six segments of an exercise recording, which include the initial exercise period. Discrimination was evaluated using the area under the receiver operating characteristic curve (AUROC) and average precision (AP).
+
+Adding Exercise AIS to the **Clinical Model** improved CAD probability estimation and yielded greater net benefit in decision curve analysis. These findings support the feasibility of this approach within UK Biobank. Independent evaluation in other populations, clinical settings and acquisition systems is still needed. Population characteristics and CAD prevalence may affect calibration and risk-group thresholds.
+
+## Try the demo
+
+1. Choose **Gradual rise**, **Intervals** or **Early recovery**. Each synthetic recording comes with a fictional clinical profile.
+2. Compare the raw, filtered and normalized waveforms. Select a point on the simulated AIS trajectory to inspect its 10-second segment. The mean stays fixed as you move between segments.
+3. Edit the fictional profile to see the simulated CAD probability and risk group change. The example follow-up text has no clinical meaning.
+
+**Local CSV preview.** Download a sample in the demo to see the format. Use a de-identified CSV with the header `time_s,lead_I_mV`, timestamps in seconds starting at zero and one Lead I amplitude in mV per row. Use evenly spaced samples at an integer rate of 100–2,000 Hz, preferably 500 Hz, for 10 seconds to 10 minutes (16 MiB maximum). The browser resamples to 500 Hz as needed. The local waveform remains in browser memory. The app never transmits it or uses it to calculate a score, probability or risk group.
+
+## Model availability
+
+| Resource | Status |
+| --- | --- |
+| [Single-page demo](https://kboeufmac.github.io/ExECG-CAD/) and [source](web/src/) | Available with synthetic recordings and fictional profiles |
+| [Inference interfaces](inference/) | Available for development with artificial test fixtures |
+| Net1D weights, fitted AIS-Fusion coefficients and study thresholds | Unreleased |
+| Training and validation pipelines | Outside the current public release |
+| Participant-level data | Excluded from this repository |
+| Manuscript and citation | Manuscript in preparation |
+
+## Run locally
+
+Download [the standalone HTML file](docs/index.html) and open it in a browser, or rebuild the page from source with Node.js 20 or later. No package installation is needed.
 
 ```sh
 node build.js
 node tests/check.js
 ```
 
-Publish only the generated `docs/index.html` as `index.html` in the root of `gh-pages`. Keep clinical exports, private checkpoints and source reports outside the repository.
+The [developer notes](inference/README.md) describe the data interface and the boundary between signal processing and simulation. For software issues, use the [issue tracker](https://github.com/kBoeufmac/ExECG-CAD/issues). Please use synthetic examples and keep personal information and ECG records out of issues.
 
-## Integration contract
-
-The UI currently uses `makeExample(id)` only. The following functions in [pipeline.js](src/pipeline.js) are integration points for a future validated release.
-
-| Function | Input and output |
-| --- | --- |
-| `Pipeline.validate(record)` | Accepts `{rate: 500, lead: 'I', samples: Float32Array}`. Returns the number of complete 5,000-point windows with a 2,500-point stride. The demo guard allows 10 s to 1 h. |
-| `Pipeline.run(record, provider)` | Awaits `provider.preprocess(record, {size,stride,count})` for the ordered Float32Array windows and `provider.logits(windows)` for one finite logit per window. Returns `{scores,mean}` after applying sigmoid to each logit. |
-| `Pipeline.predict(clinical, ais, config)` | Accepts numeric age, sex, BMI and three binary conditions. Takes Exercise AIS separately. Returns the four probabilities and the M4 tier. Missing configurations fail closed. |
-
-The synthetic CSV has columns `time_s,lead_I_au`. Its amplitude is in arbitrary units. This build has no patient-file import. The illustrative trajectory is generated separately from the ECG and never sent to the prediction function.
-
-Use `Pipeline.features` for feature order. Sex is coded 0 for female and 1 for male in the demo. Conditions are 0 or 1. The configuration has `low`, `high` and four ordered `models`. Each model contains an intercept and terms with `key`, `beta`, `center` and `scale`. Each term contributes beta × (value − center) / scale. Use center 0 and scale 1 for unscaled features. Equality belongs to the upper stratum at each threshold.
-
-Before enabling inference, verify the preprocessing, coding, signal units, weights and thresholds against the approved reference pipeline. Compare segment logits, mean AIS, all four probabilities and boundary classifications on authorized test fixtures. The current tests use artificial fixtures only. Never commit real records or secrets.
+**Non-commercial research demonstration only.** Simulated outputs provide no medical advice. They must not guide diagnosis, treatment, referral or follow-up decisions.

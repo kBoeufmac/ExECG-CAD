@@ -14,3 +14,14 @@ node_modules/
 *.zip
 *.pdf
 .DS_Store
+*.ckpt
+*.safetensors
+*.h5
+*.mat
+*.edf
+*.hea
+*.dat
+*.dcm
+*.xlsx
+*.pem
+*.key
