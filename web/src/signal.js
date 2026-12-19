@@ -1,4 +1,4 @@
-// Local preview only. The published page never passes these samples to a predictor.
+// Waveform processing runs in the browser.
 const Signal = (() => {
   const maxBytes = 16 * 1024 * 1024, target = Pipeline.rate;
   const check = (ok, message) => { if (!ok) throw new Error(message); };

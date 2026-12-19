@@ -1,4 +1,4 @@
-// Each case is mathematical. No study subjects, fitted parameters or study cutoffs.
+// Deterministic signal generator and simulated score profiles.
 const Examples = (() => {
   const cases = [
     {name:'Gradual rise', seconds:420, profile:[52,0,24.5,0,0,0]},
@@ -33,7 +33,7 @@ const Examples = (() => {
       +.028*Math.sin(i*.6)+.034*Math.cos(i*1.8)+.017*Math.sin(i*4.1));
     return Pipeline.summarize(values,count);
   }
-  // Fictional UI behavior only. This recipe is unrelated to the fitted model.
+  // Simulation for the editable clinical profile.
   function illustrate(profile,mean) {
     const [age,sex,bmi,htn,dm,hlp]=profile;
     const points=mean*28 + (age-45)*.36 + sex*2 + (bmi-23)*.42 + htn*4 + dm*5 + hlp*3;
