@@ -17,7 +17,7 @@ The feature order is age, sex (female 0, male 1), BMI, hypertension, diabetes, h
 
 Apply sigmoid to the sum including the intercept. Compare the unrounded probability with `config.low` and `config.high`. Equality at either threshold places a participant in the higher group. Missing inputs or configurations raise errors.
 
-## ECG viewer
+## Web-based demo
 
 The [signal module](../web/src/signal.js) resamples the waveform to 500 Hz using a windowed-sinc filter. The filtered view applies a 0.5 Hz high-pass filter, a 50 Hz notch and a 40 Hz low-pass filter. The normalized view computes a z-score within the selected segment.
 
