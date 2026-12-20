@@ -4,7 +4,7 @@
 
 *Exercise Single-Lead AI-ECG for Coronary Artery Disease Detection: Development and Proof-of-Concept Study*
 
-We investigated whether a single ECG lead recorded during an exercise stress test could help detect coronary artery disease (CAD). Using UK Biobank data, we derived the AI-ECG Ischemia Score (AIS) and assessed its contribution beyond conventional clinical risk factors.
+We investigated whether a single ECG lead recorded during an exercise stress test could help detect coronary artery disease (CAD). Using UK Biobank data, we derived the AI-ECG Ischemia Score (AIS) and assessed its contribution beyond conventional clinical risk factors. Our [web-based demo](https://kboeufmac.github.io/ExECG-CAD/) illustrates AIS trajectories and CAD risk stratification using synthetic exercise ECGs.
 
 [![Filtered single-lead ECG, corresponding segment score and mean Exercise AIS for the synthetic Intervals recording.](docs/overview.svg)](https://kboeufmac.github.io/ExECG-CAD/)
 
@@ -23,30 +23,28 @@ The primary analysis compared participants with CAD recorded before ECG acquisit
 | Cohort | Role |
 | --- | --- |
 | Training Cohort | Network training, regression fitting and threshold selection |
-| Internal Test Cohort | Checkpoint selection and internal evaluation |
+| Internal Test Cohort | Internal evaluation of CAD detection |
 | External Validation Cohort | Evaluation of the fixed models and thresholds at a held-out UK Biobank assessment centre |
 
 A separate exploratory survival analysis examined subsequent CAD events.
 
-## Findings
+## CAD detection performance
 
-We evaluated discrimination using the area under the receiver operating characteristic curve (AUROC) and average precision (AP). Exercise AIS outperformed Resting AIS and the Data-Adaptive Duke-Inspired Score (DADIS) in both evaluation cohorts. Adding Exercise AIS to the Clinical Model improved CAD probability estimation and yielded greater net benefit in decision curve analysis.
+**Exercise AIS.** We evaluated discrimination at the participant level using the area under the receiver operating characteristic curve (AUROC) and average precision (AP). We estimated 95% confidence intervals (CIs) by bootstrapping participants.
 
-The Internal Test Cohort contributed to checkpoint selection, which may make internal estimates optimistic. Validation outside UK Biobank and evaluation in people with previously undiagnosed CAD remain open questions.
+| UK Biobank cohort | Participants | AUROC (95% CI) | AP (95% CI) |
+| --- | ---: | ---: | ---: |
+| Internal Test Cohort | 11,067 | 0.791 (0.771–0.810) | 0.246 (0.217–0.282) |
+| External Validation Cohort | 14,755 | 0.798 (0.782–0.814) | 0.243 (0.217–0.272) |
+
+Exercise AIS outperformed Resting AIS and the Data-Adaptive Duke-Inspired Score (DADIS) in both cohorts.
+
+**AIS-Fusion Model.** At a target specificity of 95%, sensitivity in the Internal Test Cohort increased from 34.4% with the Clinical Model to 50.2% with the AIS-Fusion Model. Adding Exercise AIS also improved CAD probability estimation and yielded greater net benefit in decision curve analysis.
 
 ## ECG viewer
 
 The [viewer](https://kboeufmac.github.io/ExECG-CAD/) pairs three synthetic recordings with simulated AIS trajectories, clinical profiles and risk groups. Select a point on the trajectory to inspect its 10-second ECG segment. Editing the clinical profile changes the simulated CAD probability while Exercise AIS stays fixed.
 
-Local CSV files are processed in the browser for waveform inspection only. Select **CSV format** for the input specification, or download **Sample CSV**. The repository contains the viewer and [inference interfaces](inference/). Participant data, model weights, fitted coefficients, study thresholds and training and validation pipelines are not included.
-
-### Run locally
-
-Download [index.html](docs/index.html) and open it in a browser. To rebuild and test from source, use Node.js 20 or later.
-
-```sh
-node build.js
-node tests/check.js
-```
+Local CSV files are processed in the browser for waveform inspection only. Select **CSV format** for the input specification, or download **Sample CSV**.
 
 For non-commercial research only. Simulated results are not medical advice.
